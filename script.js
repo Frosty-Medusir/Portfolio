@@ -1,5 +1,48 @@
 document.querySelector("#year").textContent = new Date().getFullYear();
 
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const lights = document.createElement("div");
+  lights.className = "christmas-lights";
+  lights.setAttribute("aria-hidden", "true");
+  const bulbColors = ["#ff5959", "#ffd166", "#66a66c", "#66a6ff"];
+
+  for (let index = 0; index <= 24; index += 1) {
+    const bulb = document.createElement("span");
+    bulb.className = "christmas-bulb";
+    bulb.style.left = `${(index / 24) * 100}%`;
+    bulb.style.setProperty("--bulb-color", bulbColors[index % bulbColors.length]);
+    bulb.style.setProperty(
+      "--bulb-glow",
+      bulbColors[index % bulbColors.length] === "#66a66c"
+        ? "rgba(102, 166, 108, 0.7)"
+        : "rgba(255, 255, 255, 0.35)",
+    );
+    bulb.style.setProperty("--bulb-delay", `${(index % 4) * -0.35}s`);
+    bulb.style.top = `${11 + Math.sin(index * 0.8) * 7}px`;
+    lights.appendChild(bulb);
+  }
+
+  document.body.appendChild(lights);
+
+  const snow = document.createElement("div");
+  snow.className = "holiday-snow";
+  snow.setAttribute("aria-hidden", "true");
+
+  for (let index = 0; index < 55; index += 1) {
+    const flake = document.createElement("span");
+    flake.className = "snowflake";
+    flake.style.left = `${Math.random() * 100}%`;
+    flake.style.setProperty("--fall-duration", `${10 + Math.random() * 14}s`);
+    flake.style.setProperty("--fall-delay", `${-Math.random() * 24}s`);
+    flake.style.setProperty("--drift", `${-45 + Math.random() * 90}px`);
+    flake.style.setProperty("--flake-size", `${2 + Math.random() * 4}px`);
+    flake.style.opacity = `${0.55 + Math.random() * 0.45}`;
+    snow.appendChild(flake);
+  }
+
+  document.body.appendChild(snow);
+}
+
 const greetingElement = document.querySelector("#local-greeting");
 const timeElement = document.querySelector("#local-time");
 const nairobiTimeElement = document.querySelector("#nairobi-time");
@@ -135,16 +178,13 @@ if (visitorId && visitId) {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 8_000);
     try {
-      const response = await fetch(
-        "https://portfolio-nk5y.onrender.com/api/heartbeat",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          cache: "no-store",
-          body: JSON.stringify({ visitorId, visitId }),
-          signal: controller.signal,
-        },
-      );
+      const response = await fetch("/api/heartbeat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ visitorId, visitId }),
+        signal: controller.signal,
+      });
       if (!response.ok) {
         throw new Error(`Visitor count request failed (${response.status}).`);
       }
